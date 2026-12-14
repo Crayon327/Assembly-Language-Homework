@@ -1,0 +1,132 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\sum.c -----------------------------------
+
+; int main() {
+00007FF736E71840  push        rbp
+; 保存调用者的栈帧基址 rbp
+
+00007FF736E71842  push        rdi
+; 保存被调用者保存寄存器 rdi
+
+00007FF736E71843  sub         rsp,148h
+; 在栈上分配 0x148 字节：局部变量、临时空间和 x64 的 shadow space
+
+00007FF736E7184A  lea         rbp,[rsp+20h]
+; rbp 指向局部变量区；+20h 是为了避开 32 字节 shadow space
+
+00007FF736E7184F  lea         rcx,[__ABB51388_ascii@c]
+; Debug 用：把模块信息地址放入 rcx，准备调用 JustMyCode 检查
+
+00007FF736E71856  call        __CheckForDebuggerJustMyCode
+; Debug 调试检查，不属于 ascii.c 的逻辑
+
+00007FF736E7185B  nop
+; 占位/对齐
+
+; char ch = 'a';
+00007FF736E7185C  mov         byte ptr [ch],61h
+; 61h 就是字符 'a'；ch 是 main 中的字符变量，反汇编以符号 [ch] 显示
+
+; for (int i = 0; i < 2; i++) {
+00007FF736E71860  mov         dword ptr [rbp+24h],0
+; i = 0，i 存放在 [rbp+24h]
+
+00007FF736E71867  jmp         main+31h
+; 先跳到循环条件判断处
+
+00007FF736E71869  mov         eax,dword ptr [rbp+24h]
+; eax = i
+
+00007FF736E7186C  inc         eax
+; eax = i + 1
+
+00007FF736E7186E  mov         dword ptr [rbp+24h],eax
+; 把 i + 1 写回 [rbp+24h]，完成 i++
+
+00007FF736E71871  cmp         dword ptr [rbp+24h],2
+; 比较 i 和 2
+
+00007FF736E71875  jge         main+7Bh
+; 如果 i >= 2，跳出外层循环，去执行 return 0
+
+; for (int j = 0; j < 13; j++) {
+00007FF736E71877  mov         dword ptr [rbp+44h],0
+; j = 0，j 存放在 [rbp+44h]
+
+00007FF736E7187E  jmp         main+48h
+; 先跳到内层循环条件判断处
+
+00007FF736E71880  mov         eax,dword ptr [rbp+44h]
+; eax = j
+
+00007FF736E71883  inc         eax
+; eax = j + 1
+
+00007FF736E71885  mov         dword ptr [rbp+44h],eax
+; 写回 j，完成 j++
+
+00007FF736E71888  cmp         dword ptr [rbp+44h],0Dh
+; 0Dh = 13，比较 j 和 13
+
+00007FF736E7188C  jge         main+6Ch
+; 如果 j >= 13，结束内层循环，去输出换行
+
+; printf("%c ", ch);
+00007FF736E7188E  movsx       eax,byte ptr [ch]
+; 取出 ch，并按有符号字节扩展为 32 位
+
+00007FF736E71892  mov         edx,eax
+; x64 Windows 调用约定：第 2 个参数放 edx，这里是待打印字符
+
+00007FF736E71894  lea         rcx,[string "%c "]
+; 第 1 个参数放 rcx，这里是格式串 "%c "
+
+00007FF736E7189B  call        printf
+; 调用 C 运行库 printf，输出“字符 + 空格”
+
+00007FF736E718A0  nop
+; 调用后的占位/对齐
+
+; ch++;
+00007FF736E718A1  movzx       eax,byte ptr [ch]
+; 取出 ch，并按无符号字节扩展
+
+00007FF736E718A5  inc         al
+; al = ch + 1，即 ch++
+
+00007FF736E718A7  mov         byte ptr [ch],al
+; 写回 ch
+
+; }
+00007FF736E718AA  jmp         main+40h
+; 内层循环：跳回 j 的条件判断处
+
+; printf("\n");
+00007FF736E718AC  lea         rcx,[string "\n"]
+; 换行格式串地址放入 rcx
+
+00007FF736E718B3  call        printf
+; 输出换行
+
+00007FF736E718B8  nop
+; 占位/对齐
+
+; }
+00007FF736E718B9  jmp         main+29h
+; 外层循环：跳回 i 的条件判断处
+
+; return 0;
+00007FF736E718BB  xor         eax,eax
+; eax = 0，作为 main 的返回值
+
+; }
+00007FF736E718BD  lea         rsp,[rbp+128h]
+; 恢复栈指针，释放局部变量空间
+
+00007FF736E718C4  pop         rdi
+; 恢复 rdi
+
+00007FF736E718C5  pop         rbp
+; 恢复调用者的 rbp
+
+00007FF736E718C6  ret
+; 返回到调用者

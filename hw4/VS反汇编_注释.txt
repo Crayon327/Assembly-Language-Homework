@@ -1,0 +1,142 @@
+; ============================================================
+; mul9.c 反汇编注释版
+; 环境：Visual Studio，Debug | x64
+;
+; 说明：
+;   1. 地址来自本次调试，重新编译后可能变化；
+;   2. printf 的参数传递、普通函数收尾与第二次作业类似，从简；
+;   3. 重点注释双重循环、i*j 乘法、printf 的四个参数。
+; ============================================================
+
+--- E:\EXEs\vs\Disassembly\Disassembly\mul9.c ----------------------------------
+#include <stdio.h>
+
+int main(void)
+{
+00007FF749861840  push        rbp
+; 保存调用者的栈帧基址
+
+00007FF749861842  push        rdi
+; 保存 rdi
+
+00007FF749861843  sub         rsp,128h
+; 分配局部变量空间和 x64 shadow space
+
+00007FF74986184A  lea         rbp,[rsp+20h]
+; 建立当前函数的栈帧，避开 20h 字节 shadow space
+
+00007FF74986184F  lea         rcx,[__1F263E9E_mul9@c]
+00007FF749861856  call        __CheckForDebuggerJustMyCode
+; Debug 调试检查，不属于业务逻辑
+
+00007FF74986185B  nop
+
+    printf("The 9mul9 table:\n");
+00007FF74986185C  lea         rcx,[string "The 9mul9 table:\n"]
+00007FF749861863  call        printf
+; 输出表头；printf 的参数传递与第二次作业相同，不再展开
+
+00007FF749861868  nop
+
+    for (int i = 9; i >= 1; i--) {
+00007FF749861869  mov         dword ptr [rbp+4],9
+; i = 9；外层行号 i 存放在 [rbp+4]
+
+00007FF749861870  jmp         main+3Ah
+; 先跳到外层循环条件判断
+
+00007FF749861872  mov         eax,dword ptr [rbp+4]
+00007FF749861875  dec         eax
+00007FF749861877  mov         dword ptr [rbp+4],eax
+; i--，写回 [rbp+4]
+
+00007FF74986187A  cmp         dword ptr [rbp+4],1
+00007FF74986187E  jl          main+88h
+; i < 1 时结束外层循环；因为 i 从 9 递减，实际是 i=1 处理完后退出
+
+        for (int j = 1; j <= i; j++) {
+00007FF749861880  mov         dword ptr [rbp+24h],1
+; j = 1；内层列号 j 存放在 [rbp+24h]
+
+00007FF749861887  jmp         main+51h
+; 先跳到内层循环条件判断
+
+00007FF749861889  mov         eax,dword ptr [rbp+24h]
+00007FF74986188C  inc         eax
+00007FF74986188E  mov         dword ptr [rbp+24h],eax
+; j++，写回 [rbp+24h]
+
+00007FF749861891  mov         eax,dword ptr [rbp+4]
+; eax = i
+
+00007FF749861894  cmp         dword ptr [rbp+24h],eax
+; 比较 j 和 i
+
+00007FF749861897  jg          main+79h
+; j > i 时结束内层循环
+
+            printf("%d*%d=%d\t", i, j, i * j);
+00007FF749861899  mov         eax,dword ptr [rbp+4]
+; eax = i
+
+00007FF74986189C  imul        eax,dword ptr [rbp+24h]
+; eax = i * j，乘法指令的有符号形式
+
+00007FF7498618A0  mov         r9d,eax
+; 第 4 个参数：乘积，放入 r9d
+
+00007FF7498618A3  mov         r8d,dword ptr [rbp+24h]
+; 第 3 个参数：j，放入 r8d
+
+00007FF7498618A7  mov         edx,dword ptr [rbp+4]
+; 第 2 个参数：i，放入 edx
+
+00007FF7498618AA  lea         rcx,[string "%d*%d=%d\t"]
+; 第 1 个参数：格式串，放入 rcx
+
+00007FF7498618B1  call        printf
+; 输出一行中的一个乘法项
+
+00007FF7498618B6  nop
+
+        }
+00007FF7498618B7  jmp         main+49h
+; 内层循环跳回 j++ / 条件判断
+
+        printf("\n");
+00007FF7498618B9  lea         rcx,[string "\n"]
+00007FF7498618C0  call        printf
+; 一行结束后输出换行
+
+00007FF7498618C5  nop
+
+    }
+00007FF7498618C6  jmp         main+32h
+; 外层循环跳回 i-- / 条件判断
+
+    return 0;
+00007FF7498618C8  xor         eax,eax
+; 返回值 0
+
+}
+00007FF7498618CA  lea         rsp,[rbp+108h]
+; 恢复栈指针
+
+00007FF7498618D1  pop         rdi
+00007FF7498618D2  pop         rbp
+00007FF7498618D3  ret
+; 恢复寄存器并返回
+
+; ============================================================
+; 本次新增的关键点：
+;   1. 外层 i 在 [rbp+4]，从 9 递减到 1；
+;   2. 内层 j 在 [rbp+24h]，从 1 递增到 i；
+;   3. i*j 使用 imul，乘积通过 r9d 传给 printf；
+;   4. printf 的四个参数依次放在 rcx、edx、r8d、r9d；
+;   5. 每输出一项后 j++，一行结束后输出换行，再回到外层 i--。
+;
+; 与第二次作业相同、从简的部分：
+;   - printf 的格式串和普通调用；
+;   - 函数序言/收尾；
+;   - 普通条件跳转和 jmp 回跳。
+; ============================================================

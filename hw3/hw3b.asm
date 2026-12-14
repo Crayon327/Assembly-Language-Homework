@@ -1,0 +1,112 @@
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    PROMPT  DB 'N (1-100): $'
+    SUM_MSG DB 0DH,0AH,'SUM = $'
+    ERR_MSG DB 0DH,0AH,'Invalid input!',0DH,0AH,'$'
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    LEA DX, PROMPT
+    MOV AH, 09H
+    INT 21H
+
+    XOR BX, BX
+
+READ_LOOP:
+    MOV AH, 01H
+    INT 21H
+    CMP AL, 0DH
+    JE READ_DONE
+    CMP AL, '0'
+    JB BAD_INPUT
+    CMP AL, '9'
+    JA BAD_INPUT
+
+    SUB AL, '0'
+    XOR AH, AH
+    MOV CX, AX
+    MOV AX, BX
+    MOV DX, 10
+    MUL DX
+    ADD AX, CX
+    MOV BX, AX
+
+    CMP BX, 100
+    JA BAD_INPUT
+    JMP READ_LOOP
+
+READ_DONE:
+    CMP BX, 1
+    JB BAD_INPUT
+    CMP BX, 100
+    JA BAD_INPUT
+
+    XOR AX, AX
+    MOV CX, BX
+
+SUM_LOOP:
+    ADD AX, CX
+    LOOP SUM_LOOP
+
+    PUSH AX
+
+    LEA DX, SUM_MSG
+    MOV AH, 09H
+    INT 21H
+
+    POP AX
+    CALL PRINT_AX
+
+    MOV DL, 0DH
+    MOV AH, 02H
+    INT 21H
+    MOV DL, 0AH
+    MOV AH, 02H
+    INT 21H
+    JMP EXIT
+
+BAD_INPUT:
+    LEA DX, ERR_MSG
+    MOV AH, 09H
+    INT 21H
+
+EXIT:
+    MOV AX, 4C00H
+    INT 21H
+MAIN ENDP
+
+PRINT_AX PROC
+    PUSH BX
+    PUSH CX
+    PUSH DX
+
+    XOR CX, CX
+    MOV BX, 10
+
+PRINT_DIV:
+    XOR DX, DX
+    DIV BX
+    PUSH DX
+    INC CX
+    CMP AX, 0
+    JNE PRINT_DIV
+
+PRINT_OUT:
+    POP DX
+    ADD DL, '0'
+    MOV AH, 02H
+    INT 21H
+    LOOP PRINT_OUT
+
+    POP DX
+    POP CX
+    POP BX
+    RET
+PRINT_AX ENDP
+
+END MAIN

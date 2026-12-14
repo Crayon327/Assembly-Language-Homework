@@ -1,0 +1,199 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\sum.c -----------------------------------
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+
+int main(void)
+{
+; 注意：下面三条指令可能不是本程序的有效 C 逻辑
+; 可能只是反汇编起点没有对齐到函数开头。
+00007FF797A61946  add         byte ptr [rax],al
+00007FF797A61948  add         byte ptr [rax-33333334h],bh
+00007FF797A6194E  rep stos    dword ptr [rdi]
+
+; 从下面开始是 main 中可读的正式代码。后面 [rbp+118h] 和 [rbp+128h] 
+; 说明本函数使用了约 128h 字节的栈空间。
+00007FF797A61950  mov         rax,qword ptr [__security_cookie]
+; 读取 MSVC 的 GS 安全 Cookie
+
+00007FF797A61957  xor         rax,rbp
+; 用 rbp 对 Cookie 做异或，生成当前栈帧的保护值
+
+00007FF797A6195A  mov         qword ptr [rbp+118h],rax
+; 把保护值保存到栈上，函数返回前会重新校验，防止栈被破坏
+
+00007FF797A61961  lea         rcx,[__2F410ADF_sum@c]
+; Debug 用：准备 JustMyCode 检查参数
+
+00007FF797A61968  call        __CheckForDebuggerJustMyCode
+; Debug 调试检查，不属于 sum.c 的业务逻辑
+
+00007FF797A6196D  nop
+
+    int n;
+    int sum = 0;
+00007FF797A6196E  mov         dword ptr [sum],0
+; sum = 0；反汇编以符号 sum 显示这个变量
+
+    printf("N (1-100): ");
+00007FF797A61975  lea         rcx,[string "N (1-100): "]
+; printf 的第一个参数：格式串地址
+
+00007FF797A6197C  call        printf
+; 输出提示，调用方式与第二次作业相同
+
+00007FF797A61981  nop
+
+    fflush(stdout);
+00007FF797A61982  mov         ecx,1
+; stdout 在 C 运行库中的索引是 1
+
+00007FF797A61987  call        qword ptr [__imp___acrt_iob_func]
+; 取得 stdout 对应的 FILE 指针
+
+00007FF797A6198D  mov         rcx,rax
+; 把 FILE 指针放到第一个参数 rcx
+
+00007FF797A61990  call        qword ptr [__imp_fflush]
+; 刷新输出缓冲区，保证提示先显示出来
+
+00007FF797A61996  nop
+
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) {
+00007FF797A61997  lea         rdx,[n]
+; scanf 的第二个参数：变量 n 的地址
+
+00007FF797A6199B  lea         rcx,[string "%d"]
+; scanf 的第一个参数：格式串 "%d"
+
+00007FF797A619A2  call        scanf
+; 读取一个十进制整数到 n
+
+00007FF797A619A7  cmp         eax,1
+; scanf 返回成功读入的项数
+
+00007FF797A619AA  jne         __$EncStackInitStart+79h
+; 返回值不等于 1，输入失败，跳到非法输入处理
+
+00007FF797A619AC  cmp         dword ptr [n],1
+; 比较 n 和 1
+
+00007FF797A619B0  jl          __$EncStackInitStart+79h
+; n < 1，非法
+
+00007FF797A619B2  cmp         dword ptr [n],64h
+; 64h = 100，比较 n 和 100
+
+00007FF797A619B6  jle         __$EncStackInitStart+8Dh
+; n <= 100，输入合法，跳到循环开始
+
+        printf("Invalid input!\n");
+00007FF797A619B8  lea         rcx,[string "Invalid input!\n"]
+; 非法输入提示的格式串
+
+00007FF797A619BF  call        printf
+; 输出非法提示
+
+00007FF797A619C4  nop
+
+        return 1;
+00007FF797A619C5  mov         eax,1
+; main 返回 1
+
+00007FF797A619CA  jmp         __$EncStackInitStart+0C7h
+; 跳过循环，直接去函数收尾
+
+    }
+
+    for (int i = 1; i <= n; i++) {
+00007FF797A619CC  mov         dword ptr [rbp+44h],1
+; i = 1，i 存放在 [rbp+44h]
+
+00007FF797A619D3  jmp         __$EncStackInitStart+9Eh
+; 先跳到循环条件判断
+
+00007FF797A619D5  mov         eax,dword ptr [rbp+44h]
+; 取 i
+
+00007FF797A619D8  inc         eax
+; i + 1
+
+00007FF797A619DA  mov         dword ptr [rbp+44h],eax
+; 写回 i，完成 i++
+
+00007FF797A619DD  mov         eax,dword ptr [n]
+; 取 n
+
+00007FF797A619E0  cmp         dword ptr [rbp+44h],eax
+; 比较 i 和 n
+
+00007FF797A619E3  jg          __$EncStackInitStart+0B5h
+; i > n 时结束循环
+
+        sum += i;
+00007FF797A619E5  mov         eax,dword ptr [rbp+44h]
+; eax = i
+
+00007FF797A619E8  mov         ecx,dword ptr [sum]
+; ecx = sum
+
+00007FF797A619EB  add         ecx,eax
+; ecx = sum + i
+
+00007FF797A619ED  mov         eax,ecx
+; 结果暂存到 eax
+
+00007FF797A619EF  mov         dword ptr [sum],eax
+; 写回 sum
+
+    }
+00007FF797A619F2  jmp         __$EncStackInitStart+96h
+; 跳回去执行 i++ 和条件判断
+
+    printf("SUM = %d\n", sum);
+00007FF797A619F4  mov         edx,dword ptr [sum]
+; printf 的第二个参数：sum
+
+00007FF797A619F7  lea         rcx,[string "SUM = %d\n"]
+; printf 的第一个参数：格式串
+
+00007FF797A619FE  call        printf
+; 输出 SUM = 结果
+
+00007FF797A61A03  nop
+
+    return 0;
+00007FF797A61A04  xor         eax,eax
+; 返回值 0
+
+}
+00007FF797A61A06  mov         rdi,rax
+; 暂存 main 的返回值
+
+00007FF797A61A09  lea         rcx,[rbp-20h]
+00007FF797A61A0D  lea         rdx,[__xt_z+260h]
+00007FF797A61A14  call        _RTC_CheckStackVars
+; Debug 运行库的栈变量检查，不属于业务逻辑
+
+00007FF797A61A19  mov         rax,rdi
+; 恢复返回值
+
+00007FF797A61A1C  mov         rcx,qword ptr [rbp+118h]
+; 取回之前保存的 GS Cookie
+
+00007FF797A61A23  xor         rcx,rbp
+; 还原 Cookie
+
+00007FF797A61A26  call        __security_check_cookie
+; 校验栈保护值
+
+00007FF797A61A2B  lea         rsp,[rbp+128h]
+; 恢复栈指针
+
+00007FF797A61A32  pop         rdi
+; 恢复 rdi
+
+00007FF797A61A33  pop         rbp
+; 恢复 rbp
+
+00007FF797A61A34  ret
+; 返回调用者

@@ -1,0 +1,87 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\sum.c -----------------------------------
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+
+int main(void)
+{
+00007FF797A61946  add         byte ptr [rax],al  
+00007FF797A61948  add         byte ptr [rax-33333334h],bh  
+00007FF797A6194E  rep stos    dword ptr [rdi]  
+00007FF797A61950  mov         rax,qword ptr [__security_cookie (07FF797A6D040h)]  
+00007FF797A61957  xor         rax,rbp  
+00007FF797A6195A  mov         qword ptr [rbp+118h],rax  
+00007FF797A61961  lea         rcx,[__2F410ADF_sum@c (07FF797A72008h)]  
+00007FF797A61968  call        __CheckForDebuggerJustMyCode (07FF797A613B1h)  
+00007FF797A6196D  nop  
+    int n;
+    int sum = 0;
+00007FF797A6196E  mov         dword ptr [sum],0  
+
+    printf("N (1-100): ");
+00007FF797A61975  lea         rcx,[string "N (1-100): " (07FF797A6AD28h)]  
+00007FF797A6197C  call        printf (07FF797A61262h)  
+00007FF797A61981  nop  
+    fflush(stdout);
+00007FF797A61982  mov         ecx,1  
+00007FF797A61987  call        qword ptr [__imp___acrt_iob_func (07FF797A712D0h)]  
+00007FF797A6198D  mov         rcx,rax  
+00007FF797A61990  call        qword ptr [__imp_fflush (07FF797A712C8h)]  
+00007FF797A61996  nop  
+
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) {
+00007FF797A61997  lea         rdx,[n]  
+00007FF797A6199B  lea         rcx,[string "%d" (07FF797A6AD38h)]  
+00007FF797A619A2  call        scanf (07FF797A61276h)  
+00007FF797A619A7  cmp         eax,1  
+00007FF797A619AA  jne         __$EncStackInitStart+79h (07FF797A619B8h)  
+00007FF797A619AC  cmp         dword ptr [n],1  
+00007FF797A619B0  jl          __$EncStackInitStart+79h (07FF797A619B8h)  
+00007FF797A619B2  cmp         dword ptr [n],64h  
+00007FF797A619B6  jle         __$EncStackInitStart+8Dh (07FF797A619CCh)  
+        printf("Invalid input!\n");
+00007FF797A619B8  lea         rcx,[string "Invalid input!\n" (07FF797A6AD40h)]  
+00007FF797A619BF  call        printf (07FF797A61262h)  
+00007FF797A619C4  nop  
+        return 1;
+00007FF797A619C5  mov         eax,1  
+00007FF797A619CA  jmp         __$EncStackInitStart+0C7h (07FF797A61A06h)  
+    }
+
+    for (int i = 1; i <= n; i++) {
+00007FF797A619CC  mov         dword ptr [rbp+44h],1  
+00007FF797A619D3  jmp         __$EncStackInitStart+9Eh (07FF797A619DDh)  
+00007FF797A619D5  mov         eax,dword ptr [rbp+44h]  
+00007FF797A619D8  inc         eax  
+00007FF797A619DA  mov         dword ptr [rbp+44h],eax  
+00007FF797A619DD  mov         eax,dword ptr [n]  
+00007FF797A619E0  cmp         dword ptr [rbp+44h],eax  
+00007FF797A619E3  jg          __$EncStackInitStart+0B5h (07FF797A619F4h)  
+        sum += i;
+00007FF797A619E5  mov         eax,dword ptr [rbp+44h]  
+00007FF797A619E8  mov         ecx,dword ptr [sum]  
+00007FF797A619EB  add         ecx,eax  
+00007FF797A619ED  mov         eax,ecx  
+00007FF797A619EF  mov         dword ptr [sum],eax  
+    }
+00007FF797A619F2  jmp         __$EncStackInitStart+96h (07FF797A619D5h)  
+
+    printf("SUM = %d\n", sum);
+00007FF797A619F4  mov         edx,dword ptr [sum]  
+00007FF797A619F7  lea         rcx,[string "SUM = %d\n" (07FF797A6AD58h)]  
+00007FF797A619FE  call        printf (07FF797A61262h)  
+00007FF797A61A03  nop  
+    return 0;
+00007FF797A61A04  xor         eax,eax  
+}
+00007FF797A61A06  mov         rdi,rax  
+00007FF797A61A09  lea         rcx,[rbp-20h]  
+00007FF797A61A0D  lea         rdx,[__xt_z+260h (07FF797A6AD00h)]  
+00007FF797A61A14  call        _RTC_CheckStackVars (07FF797A6106Eh)  
+00007FF797A61A19  mov         rax,rdi  
+00007FF797A61A1C  mov         rcx,qword ptr [rbp+118h]  
+00007FF797A61A23  xor         rcx,rbp  
+00007FF797A61A26  call        __security_check_cookie (07FF797A61087h)  
+00007FF797A61A2B  lea         rsp,[rbp+128h]  
+00007FF797A61A32  pop         rdi  
+00007FF797A61A33  pop         rbp  
+00007FF797A61A34  ret  

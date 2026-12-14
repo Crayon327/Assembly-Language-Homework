@@ -1,0 +1,14 @@
+PRINT_STR MACRO msg
+    LEA DX, msg
+    MOV AH, 09H
+    INT 21H
+ENDM
+
+NEWLINE MACRO
+    MOV DL, 0DH
+    MOV AH, 02H
+    INT 21H
+    MOV DL, 0AH
+    MOV AH, 02H
+    INT 21H
+ENDM

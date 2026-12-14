@@ -1,0 +1,294 @@
+; ============================================================
+; calendar.c 反汇编注释
+; 环境：Visual Studio，Debug | x64
+;
+; 说明：
+;   1. 地址来自本次调试，重新编译后可能变化；
+;   2. 普通 printf、函数序言和收尾与前几次作业类似，从简；
+;   3. 重点注释输入范围、天数/星期计算、日历双重输出逻辑。
+; ============================================================
+
+--- E:\EXEs\vs\Disassembly\Disassembly\calendar.c ------------------------------
+
+int main(void)
+{
+00007FF753E81B90  push        rbp
+00007FF753E81B92  push        rdi
+; 保存调用者的 rbp、rdi
+
+00007FF753E81B93  sub         rsp,1A8h
+; 分配局部变量空间
+
+00007FF753E81B9A  lea         rbp,[rsp+20h]
+; 建立 main 的栈帧
+
+00007FF753E81B9F  lea         rdi,[rsp+20h]
+00007FF753E81BA4  mov         ecx,32h
+00007FF753E81BA9  mov         eax,0CCCCCCCCh
+00007FF753E81BAE  rep stos    dword ptr [rdi]
+; Debug 模式用 CCh 填充未初始化局部空间
+
+00007FF753E81BB0  mov         rax,qword ptr [__security_cookie]
+00007FF753E81BB7  xor         rax,rbp
+00007FF753E81BBA  mov         qword ptr [rbp+178h],rax
+; GS 栈保护 Cookie
+
+00007FF753E81BC1  lea         rcx,[__8007B33B_calendar@c]
+00007FF753E81BC8  call        __CheckForDebuggerJustMyCode
+; Debug 调试检查，不属于业务逻辑
+
+00007FF753E81BCD  nop
+
+    printf("Please input year (1900-2099): ");
+00007FF753E81BCE  lea         rcx,[string "Please input year (1900-2099): "]
+00007FF753E81BD5  call        printf
+; 输出年份提示
+
+    if (scanf_s("%d", &year) != 1 || year < 1900 || year > 2099) {
+00007FF753E81BDB  lea         rdx,[year]
+; scanf_s 的第二个参数：变量 year 的地址
+
+00007FF753E81BDF  lea         rcx,[string "%d"]
+; 格式串
+
+00007FF753E81BE6  call        scanf_s
+00007FF753E81BEB  cmp         eax,1
+00007FF753E81BEE  jne         __$EncStackInitStart+63h
+; 读入项数不为 1，输入失败
+
+00007FF753E81BF0  cmp         dword ptr [year],76Ch
+; 76Ch = 1900
+
+00007FF753E81BF7  jl          __$EncStackInitStart+63h
+; year < 1900，非法
+
+00007FF753E81BF9  cmp         dword ptr [year],833h
+; 833h = 2099
+
+00007FF753E81C00  jle         __$EncStackInitStart+7Ah
+; year <= 2099，合法，跳到月份输入
+
+        printf("Invalid input!\n");
+00007FF753E81C02  lea         rcx,[string "Invalid input!\n"]
+00007FF753E81C09  call        printf
+00007FF753E81C0E  nop
+
+        return 1;
+00007FF753E81C0F  mov         eax,1
+00007FF753E81C14  jmp         __$EncStackInitStart+1BEh
+; 跳到函数收尾
+
+    }
+
+    printf("Please input month (1-12): ");
+00007FF753E81C19  lea         rcx,[string "Please input month (1-12): "]
+00007FF753E81C20  call        printf
+; 输出月份提示
+
+    if (scanf_s("%d", &month) != 1 || month < 1 || month > 12) {
+00007FF753E81C26  lea         rdx,[month]
+00007FF753E81C2A  lea         rcx,[string "%d"]
+00007FF753E81C31  call        scanf_s
+00007FF753E81C36  cmp         eax,1
+00007FF753E81C39  jne         __$EncStackInitStart+0A8h
+; 输入失败
+
+00007FF753E81C3B  cmp         dword ptr [month],1
+00007FF753E81C3F  jl          __$EncStackInitStart+0A8h
+; month < 1
+
+00007FF753E81C41  cmp         dword ptr [month],0Ch
+00007FF753E81C45  jle         __$EncStackInitStart+0BFh
+; 0Ch = 12，month <= 12 时合法
+
+        printf("Invalid input!\n");
+00007FF753E81C47  lea         rcx,[string "Invalid input!\n"]
+00007FF753E81C4E  call        printf
+00007FF753E81C53  nop
+
+        return 1;
+00007FF753E81C54  mov         eax,1
+00007FF753E81C59  jmp         __$EncStackInitStart+1BEh
+
+    }
+
+    days = days_in_month(year, month);
+00007FF753E81C5E  mov         edx,dword ptr [month]
+; 第二个参数：month
+
+00007FF753E81C61  mov         ecx,dword ptr [year]
+; 第一个参数：year
+
+00007FF753E81C64  call        days_in_month
+00007FF753E81C69  mov         dword ptr [days],eax
+; 返回值 AX/EAX 存本月天数
+
+    first = first_weekday(year, month);
+00007FF753E81C6C  mov         edx,dword ptr [month]
+00007FF753E81C6F  mov         ecx,dword ptr [year]
+00007FF753E81C72  call        first_weekday
+00007FF753E81C77  mov         dword ptr [first],eax
+; 返回值 0~6 存本月第一天是星期几
+
+    printf("%d  %s\n", year, month_names[month - 1]);
+00007FF753E81C7A  mov         eax,dword ptr [month]
+00007FF753E81C7D  dec         eax
+; month - 1，作为月份名称数组下标
+
+00007FF753E81C7F  cdqe
+; 32 位下标扩展为 64 位
+
+00007FF753E81C81  lea         rcx,[month_names]
+00007FF753E81C88  mov         r8,qword ptr [rcx+rax*8]
+; 取 month_names[month-1]，每个指针 8 字节
+
+00007FF753E81C8C  mov         edx,dword ptr [year]
+; printf 第二个参数：年份
+
+00007FF753E81C8F  lea         rcx,[string "%d  %s\n"]
+; 格式串
+
+00007FF753E81C96  call        printf
+; 输出年份和月份名称
+
+00007FF753E81C9B  nop
+
+    printf("Su Mo Tu We Th Fr Sa\n");
+00007FF753E81C9C  lea         rcx,[string "Su Mo Tu We Th Fr Sa\n"]
+00007FF753E81CA3  call        printf
+; 输出星期表头
+
+00007FF753E81CA8  nop
+
+    for (column = 0; column < first; column++) {
+00007FF753E81CA9  mov         dword ptr [column],0
+; column = 0
+
+00007FF753E81CB3  jmp         __$EncStackInitStart+124h
+; 跳到循环条件
+
+00007FF753E81CB5  mov         eax,dword ptr [column]
+00007FF753E81CBB  inc         eax
+00007FF753E81CBD  mov         dword ptr [column],eax
+; column++
+
+00007FF753E81CC3  mov         eax,dword ptr [first]
+00007FF753E81CC6  cmp         dword ptr [column],eax
+00007FF753E81CCC  jge         __$EncStackInitStart+13Eh
+; column >= first 时结束前置空格
+
+        printf("   ");
+00007FF753E81CCE  lea         rcx,[string "   "]
+00007FF753E81CD5  call        printf
+; 每个空单元输出三个空格
+
+00007FF753E81CDA  nop
+    }
+00007FF753E81CDB  jmp         __$EncStackInitStart+116h
+; 回到 column++
+
+    for (day = 1; day <= days; day++) {
+00007FF753E81CDD  mov         dword ptr [day],1
+; day = 1
+
+00007FF753E81CE7  jmp         __$EncStackInitStart+158h
+; 跳到循环条件
+
+00007FF753E81CE9  mov         eax,dword ptr [day]
+00007FF753E81CEF  inc         eax
+00007FF753E81CF1  mov         dword ptr [day],eax
+; day++
+
+00007FF753E81CF7  mov         eax,dword ptr [days]
+00007FF753E81CFA  cmp         dword ptr [day],eax
+00007FF753E81D00  jg          __$EncStackInitStart+1A6h
+; day > days 时结束本行循环
+
+        printf("%3d", day);
+00007FF753E81D02  mov         edx,dword ptr [day]
+; printf 第二个参数：day
+
+00007FF753E81D08  lea         rcx,[string "%3d"]
+; 宽度为 3 的十进制格式
+
+00007FF753E81D0F  call        printf
+; 输出一个日期单元
+
+00007FF753E81D14  nop
+
+        column++;
+00007FF753E81D15  mov         eax,dword ptr [column]
+00007FF753E81D1B  inc         eax
+00007FF753E81D1D  mov         dword ptr [column],eax
+
+        if (column == 7) {
+00007FF753E81D23  cmp         dword ptr [column],7
+00007FF753E81D2A  jne         __$EncStackInitStart+1A4h
+; 未满 7 列，不换行
+
+            printf("\n");
+00007FF753E81D2C  lea         rcx,[string "\n"]
+00007FF753E81D33  call        printf
+; 一行满 7 天，换行
+
+00007FF753E81D38  nop
+
+            column = 0;
+00007FF753E81D39  mov         dword ptr [column],0
+        }
+    }
+00007FF753E81D43  jmp         __$EncStackInitStart+14Ah
+; 回到 day++
+
+    if (column != 0) {
+00007FF753E81D45  cmp         dword ptr [column],0
+00007FF753E81D4C  je          __$EncStackInitStart+1BCh
+; 最后一行未满 7 天时补换行
+
+        printf("\n");
+00007FF753E81D4E  lea         rcx,[string "\n"]
+00007FF753E81D55  call        printf
+00007FF753E81D5A  nop
+    }
+
+    return 0;
+00007FF753E81D5B  xor         eax,eax
+; 返回值 0
+
+}
+00007FF753E81D5D  mov         rdi,rax
+; 暂存返回值
+
+00007FF753E81D60  lea         rcx,[rbp-20h]
+00007FF753E81D64  lea         rdx,[string "December"+1A8h]
+00007FF753E81D6B  call        _RTC_CheckStackVars
+; Debug 运行库的栈变量检查
+
+00007FF753E81D70  mov         rax,rdi
+00007FF753E81D73  mov         rcx,qword ptr [rbp+178h]
+00007FF753E81D7A  xor         rcx,rbp
+00007FF753E81D7D  call        __security_check_cookie
+; 校验 GS 栈保护值
+
+00007FF753E81D82  lea         rsp,[rbp+188h]
+; 恢复栈指针
+
+00007FF753E81D89  pop         rdi
+00007FF753E81D8A  pop         rbp
+00007FF753E81D8B  ret
+; 返回调用者
+
+; ============================================================
+; 本次重点：
+;   1. 年份范围 1900~2099 对应 76Ch~833h；
+;   2. 月份范围 1~12 对应 1~0Ch；
+;   3. days_in_month 和 first_weekday 都用 ecx、edx 传参；
+;   4. 月份名称数组每个元素是 8 字节指针；
+;   5. 日历先输出 first 个三空格单元，再逐日输出 %3d；
+;   6. 每 7 列换行，最后不足 7 列时补换行。
+;
+; 与前几次作业相同、从简的部分：
+;   - printf/scanf_s 的基本调用；
+;   - 普通函数序言和收尾；
+;   - 普通条件跳转和 jmp。
+; ============================================================

@@ -1,0 +1,39 @@
+.MODEL SMALL
+.STACK 100H
+
+.CODE
+MAIN PROC
+    MOV BL, 'a'
+    MOV CX, 2
+
+OUTER:
+    PUSH CX
+    MOV CX, 13
+
+INNER:
+    MOV DL, BL
+    MOV AH, 02H
+    INT 21H
+
+    MOV DL, ' '
+    MOV AH, 02H
+    INT 21H
+
+    INC BL
+    LOOP INNER
+
+    MOV DL, 0DH
+    MOV AH, 02H
+    INT 21H
+
+    MOV DL, 0AH
+    MOV AH, 02H
+    INT 21H
+
+    POP CX
+    LOOP OUTER
+
+    MOV AX, 4C00H
+    INT 21H
+MAIN ENDP
+END MAIN

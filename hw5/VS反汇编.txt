@@ -1,0 +1,105 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\fib_rec.c -------------------------------
+
+/* out = F(n), using the definition and a memo table */
+static __declspec(noinline) void fib(int n, u128 *out)
+{
+00007FF7146B1940  mov         qword ptr [rsp+10h],rdx  
+00007FF7146B1945  mov         dword ptr [rsp+8],ecx  
+00007FF7146B1949  push        rbp  
+00007FF7146B194A  push        rsi  
+00007FF7146B194B  push        rdi  
+00007FF7146B194C  sub         rsp,140h  
+00007FF7146B1953  lea         rbp,[rsp+20h]  
+00007FF7146B1958  lea         rdi,[rsp+20h]  
+00007FF7146B195D  mov         ecx,18h  
+00007FF7146B1962  mov         eax,0CCCCCCCCh  
+00007FF7146B1967  rep stos    dword ptr [rdi]  
+00007FF7146B1969  mov         ecx,dword ptr [rsp+168h]  
+00007FF7146B1970  mov         rax,qword ptr [__security_cookie (07FF7146BE040h)]  
+00007FF7146B1977  xor         rax,rbp  
+00007FF7146B197A  mov         qword ptr [rbp+118h],rax  
+00007FF7146B1981  lea         rcx,[__0E331767_fib_rec@c (07FF7146C300Fh)]  
+00007FF7146B1988  call        __CheckForDebuggerJustMyCode (07FF7146B13BBh)  
+00007FF7146B198D  nop  
+    if (done[n]) {
+00007FF7146B198E  movsxd      rax,dword ptr [n]  
+00007FF7146B1995  lea         rcx,[done (07FF7146BE850h)]  
+00007FF7146B199C  movzx       eax,byte ptr [rcx+rax]  
+00007FF7146B19A0  test        eax,eax  
+00007FF7146B19A2  je          __$EncStackInitStart+75h (07FF7146B19CDh)  
+        *out = memo[n];
+00007FF7146B19A4  movsxd      rax,dword ptr [n]  
+00007FF7146B19AB  imul        rax,rax,10h  
+00007FF7146B19AF  lea         rcx,[memo (07FF7146BE200h)]  
+00007FF7146B19B6  mov         rdi,qword ptr [out]  
+00007FF7146B19BD  lea         rsi,[rcx+rax]  
+00007FF7146B19C1  mov         ecx,10h  
+00007FF7146B19C6  rep movs    byte ptr [rdi],byte ptr [rsi]  
+        return;
+00007FF7146B19C8  jmp         __$EncStackInitStart+122h (07FF7146B1A7Ah)  
+    }
+
+    if (n <= 1) {
+00007FF7146B19CD  cmp         dword ptr [n],1  
+00007FF7146B19D4  jg          __$EncStackInitStart+0AEh (07FF7146B1A06h)  
+        memset(out, 0, sizeof(*out));
+00007FF7146B19D6  mov         r8d,10h  
+00007FF7146B19DC  xor         edx,edx  
+00007FF7146B19DE  mov         rcx,qword ptr [out]  
+00007FF7146B19E5  call        memset (07FF7146B1064h)  
+00007FF7146B19EA  nop  
+        out->w[0] = (uint32_t)n;
+00007FF7146B19EB  mov         eax,4  
+00007FF7146B19F0  imul        rax,rax,0  
+00007FF7146B19F4  mov         rcx,qword ptr [out]  
+00007FF7146B19FB  mov         edx,dword ptr [n]  
+00007FF7146B1A01  mov         dword ptr [rcx+rax],edx  
+    } else {
+00007FF7146B1A04  jmp         __$EncStackInitStart+0ECh (07FF7146B1A44h)  
+        u128 a, b;
+        fib(n - 1, &a);
+00007FF7146B1A06  mov         eax,dword ptr [n]  
+00007FF7146B1A0C  dec         eax  
+00007FF7146B1A0E  lea         rdx,[rbp+8]  
+00007FF7146B1A12  mov         ecx,eax  
+00007FF7146B1A14  call        fib (07FF7146B1940h)  
+00007FF7146B1A19  nop  
+        fib(n - 2, &b);
+00007FF7146B1A1A  mov         eax,dword ptr [n]  
+00007FF7146B1A20  sub         eax,2  
+00007FF7146B1A23  lea         rdx,[rbp+38h]  
+00007FF7146B1A27  mov         ecx,eax  
+00007FF7146B1A29  call        fib (07FF7146B1940h)  
+00007FF7146B1A2E  nop  
+        u128_add(out, &a, &b);
+00007FF7146B1A2F  lea         r8,[rbp+38h]  
+00007FF7146B1A33  lea         rdx,[rbp+8]  
+00007FF7146B1A37  mov         rcx,qword ptr [out]  
+00007FF7146B1A3E  call        u128_add (07FF7146B2050h)  
+00007FF7146B1A43  nop  
+    }
+
+    memo[n] = *out;
+00007FF7146B1A44  movsxd      rax,dword ptr [n]  
+00007FF7146B1A4B  imul        rax,rax,10h  
+00007FF7146B1A4F  lea         rcx,[memo (07FF7146BE200h)]  
+00007FF7146B1A56  lea         rdi,[rcx+rax]  
+00007FF7146B1A5A  mov         rsi,qword ptr [out]  
+00007FF7146B1A61  mov         ecx,10h  
+00007FF7146B1A66  rep movs    byte ptr [rdi],byte ptr [rsi]  
+    done[n] = 1;
+00007FF7146B1A68  movsxd      rax,dword ptr [n]  
+00007FF7146B1A6F  lea         rcx,[done (07FF7146BE850h)]  
+00007FF7146B1A76  mov         byte ptr [rcx+rax],1  
+}
+00007FF7146B1A7A  lea         rcx,[rbp-20h]  
+00007FF7146B1A7E  lea         rdx,[__xt_z+2A0h (07FF7146BAD40h)]  
+00007FF7146B1A85  call        _RTC_CheckStackVars (07FF7146B1078h)  
+00007FF7146B1A8A  mov         rcx,qword ptr [rbp+118h]  
+00007FF7146B1A91  xor         rcx,rbp  
+00007FF7146B1A94  call        __security_check_cookie (07FF7146B1091h)  
+00007FF7146B1A99  lea         rsp,[rbp+120h]  
+00007FF7146B1AA0  pop         rdi  
+00007FF7146B1AA1  pop         rsi  
+00007FF7146B1AA2  pop         rbp  
+00007FF7146B1AA3  ret  

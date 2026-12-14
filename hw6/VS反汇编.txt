@@ -1,0 +1,170 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\calendar.c ------------------------------
+
+int main(void)
+{
+00007FF753E81B90  push        rbp  
+00007FF753E81B92  push        rdi  
+00007FF753E81B93  sub         rsp,1A8h  
+00007FF753E81B9A  lea         rbp,[rsp+20h]  
+00007FF753E81B9F  lea         rdi,[rsp+20h]  
+00007FF753E81BA4  mov         ecx,32h  
+00007FF753E81BA9  mov         eax,0CCCCCCCCh  
+00007FF753E81BAE  rep stos    dword ptr [rdi]  
+00007FF753E81BB0  mov         rax,qword ptr [__security_cookie (07FF753E8D0C0h)]  
+00007FF753E81BB7  xor         rax,rbp  
+00007FF753E81BBA  mov         qword ptr [rbp+178h],rax  
+00007FF753E81BC1  lea         rcx,[__8007B33B_calendar@c (07FF753E92008h)]  
+00007FF753E81BC8  call        __CheckForDebuggerJustMyCode (07FF753E813ACh)  
+00007FF753E81BCD  nop  
+    static const char* month_names[12] = {
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    };
+
+    int year, month;
+    int days, first, day, column;
+
+    printf("Please input year (1900-2099): ");
+00007FF753E81BCE  lea         rcx,[string "Please input year (1900-2099): " (07FF753E8AE40h)]  
+00007FF753E81BD5  call        printf (07FF753E81262h)  
+00007FF753E81BDA  nop  
+    if (scanf_s("%d", &year) != 1 || year < 1900 || year > 2099) {
+00007FF753E81BDB  lea         rdx,[year]  
+00007FF753E81BDF  lea         rcx,[string "%d" (07FF753E8AE68h)]  
+00007FF753E81BE6  call        scanf_s (07FF753E810AFh)  
+00007FF753E81BEB  cmp         eax,1  
+00007FF753E81BEE  jne         __$EncStackInitStart+63h (07FF753E81C02h)  
+00007FF753E81BF0  cmp         dword ptr [year],76Ch  
+00007FF753E81BF7  jl          __$EncStackInitStart+63h (07FF753E81C02h)  
+00007FF753E81BF9  cmp         dword ptr [year],833h  
+00007FF753E81C00  jle         __$EncStackInitStart+7Ah (07FF753E81C19h)  
+        printf("Invalid input!\n");
+00007FF753E81C02  lea         rcx,[string "Invalid input!\n" (07FF753E8AE70h)]  
+00007FF753E81C09  call        printf (07FF753E81262h)  
+00007FF753E81C0E  nop  
+        return 1;
+00007FF753E81C0F  mov         eax,1  
+00007FF753E81C14  jmp         __$EncStackInitStart+1BEh (07FF753E81D5Dh)  
+    }
+
+    printf("Please input month (1-12): ");
+00007FF753E81C19  lea         rcx,[string "Please input month (1-12): " (07FF753E8AE88h)]  
+00007FF753E81C20  call        printf (07FF753E81262h)  
+00007FF753E81C25  nop  
+    if (scanf_s("%d", &month) != 1 || month < 1 || month > 12) {
+00007FF753E81C26  lea         rdx,[month]  
+00007FF753E81C2A  lea         rcx,[string "%d" (07FF753E8AE68h)]  
+00007FF753E81C31  call        scanf_s (07FF753E810AFh)  
+00007FF753E81C36  cmp         eax,1  
+00007FF753E81C39  jne         __$EncStackInitStart+0A8h (07FF753E81C47h)  
+00007FF753E81C3B  cmp         dword ptr [month],1  
+00007FF753E81C3F  jl          __$EncStackInitStart+0A8h (07FF753E81C47h)  
+00007FF753E81C41  cmp         dword ptr [month],0Ch  
+00007FF753E81C45  jle         __$EncStackInitStart+0BFh (07FF753E81C5Eh)  
+        printf("Invalid input!\n");
+00007FF753E81C47  lea         rcx,[string "Invalid input!\n" (07FF753E8AE70h)]  
+00007FF753E81C4E  call        printf (07FF753E81262h)  
+00007FF753E81C53  nop  
+        return 1;
+00007FF753E81C54  mov         eax,1  
+00007FF753E81C59  jmp         __$EncStackInitStart+1BEh (07FF753E81D5Dh)  
+    }
+
+    days = days_in_month(year, month);
+00007FF753E81C5E  mov         edx,dword ptr [month]  
+00007FF753E81C61  mov         ecx,dword ptr [year]  
+00007FF753E81C64  call        days_in_month (07FF753E81930h)  
+00007FF753E81C69  mov         dword ptr [days],eax  
+    first = first_weekday(year, month);
+00007FF753E81C6C  mov         edx,dword ptr [month]  
+00007FF753E81C6F  mov         ecx,dword ptr [year]  
+00007FF753E81C72  call        first_weekday (07FF753E819B0h)  
+00007FF753E81C77  mov         dword ptr [first],eax  
+
+    printf("%d  %s\n", year, month_names[month - 1]);
+00007FF753E81C7A  mov         eax,dword ptr [month]  
+00007FF753E81C7D  dec         eax  
+00007FF753E81C7F  cdqe  
+00007FF753E81C81  lea         rcx,[month_names (07FF753E8D000h)]  
+00007FF753E81C88  mov         r8,qword ptr [rcx+rax*8]  
+00007FF753E81C8C  mov         edx,dword ptr [year]  
+00007FF753E81C8F  lea         rcx,[string "%d  %s\n" (07FF753E8AEB0h)]  
+00007FF753E81C96  call        printf (07FF753E81262h)  
+00007FF753E81C9B  nop  
+    printf("Su Mo Tu We Th Fr Sa\n");
+00007FF753E81C9C  lea         rcx,[string "Su Mo Tu We Th Fr Sa\n" (07FF753E8AEC0h)]  
+00007FF753E81CA3  call        printf (07FF753E81262h)  
+00007FF753E81CA8  nop  
+
+    for (column = 0; column < first; column++) {
+00007FF753E81CA9  mov         dword ptr [column],0  
+00007FF753E81CB3  jmp         __$EncStackInitStart+124h (07FF753E81CC3h)  
+00007FF753E81CB5  mov         eax,dword ptr [column]  
+00007FF753E81CBB  inc         eax  
+00007FF753E81CBD  mov         dword ptr [column],eax  
+00007FF753E81CC3  mov         eax,dword ptr [first]  
+00007FF753E81CC6  cmp         dword ptr [column],eax  
+00007FF753E81CCC  jge         __$EncStackInitStart+13Eh (07FF753E81CDDh)  
+        printf("   ");
+00007FF753E81CCE  lea         rcx,[string "   " (07FF753E8AEDCh)]  
+00007FF753E81CD5  call        printf (07FF753E81262h)  
+00007FF753E81CDA  nop  
+    }
+00007FF753E81CDB  jmp         __$EncStackInitStart+116h (07FF753E81CB5h)  
+
+    for (day = 1; day <= days; day++) {
+00007FF753E81CDD  mov         dword ptr [day],1  
+00007FF753E81CE7  jmp         __$EncStackInitStart+158h (07FF753E81CF7h)  
+00007FF753E81CE9  mov         eax,dword ptr [day]  
+00007FF753E81CEF  inc         eax  
+00007FF753E81CF1  mov         dword ptr [day],eax  
+00007FF753E81CF7  mov         eax,dword ptr [days]  
+00007FF753E81CFA  cmp         dword ptr [day],eax  
+00007FF753E81D00  jg          __$EncStackInitStart+1A6h (07FF753E81D45h)  
+        printf("%3d", day);
+00007FF753E81D02  mov         edx,dword ptr [day]  
+00007FF753E81D08  lea         rcx,[string "%3d" (07FF753E8AEE0h)]  
+00007FF753E81D0F  call        printf (07FF753E81262h)  
+00007FF753E81D14  nop  
+        column++;
+00007FF753E81D15  mov         eax,dword ptr [column]  
+00007FF753E81D1B  inc         eax  
+00007FF753E81D1D  mov         dword ptr [column],eax  
+        if (column == 7) {
+00007FF753E81D23  cmp         dword ptr [column],7  
+00007FF753E81D2A  jne         __$EncStackInitStart+1A4h (07FF753E81D43h)  
+            printf("\n");
+00007FF753E81D2C  lea         rcx,[string "\n" (07FF753E8AEE4h)]  
+00007FF753E81D33  call        printf (07FF753E81262h)  
+00007FF753E81D38  nop  
+            column = 0;
+00007FF753E81D39  mov         dword ptr [column],0  
+        }
+    }
+00007FF753E81D43  jmp         __$EncStackInitStart+14Ah (07FF753E81CE9h)  
+
+    if (column != 0) {
+00007FF753E81D45  cmp         dword ptr [column],0  
+00007FF753E81D4C  je          __$EncStackInitStart+1BCh (07FF753E81D5Bh)  
+        printf("\n");
+00007FF753E81D4E  lea         rcx,[string "\n" (07FF753E8AEE4h)]  
+00007FF753E81D55  call        printf (07FF753E81262h)  
+00007FF753E81D5A  nop  
+    }
+
+    return 0;
+00007FF753E81D5B  xor         eax,eax  
+}
+00007FF753E81D5D  mov         rdi,rax  
+00007FF753E81D60  lea         rcx,[rbp-20h]  
+00007FF753E81D64  lea         rdx,[string "December"+1A8h (07FF753E8AE10h)]  
+00007FF753E81D6B  call        _RTC_CheckStackVars (07FF753E8106Eh)  
+00007FF753E81D70  mov         rax,rdi  
+00007FF753E81D73  mov         rcx,qword ptr [rbp+178h]  
+00007FF753E81D7A  xor         rcx,rbp  
+00007FF753E81D7D  call        __security_check_cookie (07FF753E81087h)  
+00007FF753E81D82  lea         rsp,[rbp+188h]  
+00007FF753E81D89  pop         rdi  
+00007FF753E81D8A  pop         rbp  
+00007FF753E81D8B  ret  

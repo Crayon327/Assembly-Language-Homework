@@ -1,0 +1,59 @@
+--- E:\EXEs\vs\Disassembly\Disassembly\mul9.c ----------------------------------
+#include <stdio.h>
+
+int main(void)
+{
+00007FF749861840  push        rbp  
+00007FF749861842  push        rdi  
+00007FF749861843  sub         rsp,128h  
+00007FF74986184A  lea         rbp,[rsp+20h]  
+00007FF74986184F  lea         rcx,[__1F263E9E_mul9@c (07FF749871008h)]  
+00007FF749861856  call        __CheckForDebuggerJustMyCode (07FF749861398h)  
+00007FF74986185B  nop  
+    printf("The 9mul9 table:\n");
+00007FF74986185C  lea         rcx,[string "The 9mul9 table:\n" (07FF749869C28h)]  
+00007FF749861863  call        printf (07FF749861249h)  
+00007FF749861868  nop  
+
+    for (int i = 9; i >= 1; i--) {
+00007FF749861869  mov         dword ptr [rbp+4],9  
+00007FF749861870  jmp         main+3Ah (07FF74986187Ah)  
+00007FF749861872  mov         eax,dword ptr [rbp+4]  
+00007FF749861875  dec         eax  
+00007FF749861877  mov         dword ptr [rbp+4],eax  
+00007FF74986187A  cmp         dword ptr [rbp+4],1  
+00007FF74986187E  jl          main+88h (07FF7498618C8h)  
+        for (int j = 1; j <= i; j++) {
+00007FF749861880  mov         dword ptr [rbp+24h],1  
+00007FF749861887  jmp         main+51h (07FF749861891h)  
+00007FF749861889  mov         eax,dword ptr [rbp+24h]  
+00007FF74986188C  inc         eax  
+00007FF74986188E  mov         dword ptr [rbp+24h],eax  
+00007FF749861891  mov         eax,dword ptr [rbp+4]  
+00007FF749861894  cmp         dword ptr [rbp+24h],eax  
+00007FF749861897  jg          main+79h (07FF7498618B9h)  
+            printf("%d*%d=%d\t", i, j, i * j);
+00007FF749861899  mov         eax,dword ptr [rbp+4]  
+00007FF74986189C  imul        eax,dword ptr [rbp+24h]  
+00007FF7498618A0  mov         r9d,eax  
+00007FF7498618A3  mov         r8d,dword ptr [rbp+24h]  
+00007FF7498618A7  mov         edx,dword ptr [rbp+4]  
+00007FF7498618AA  lea         rcx,[string "%d*%d=%d\t" (07FF749869C40h)]  
+00007FF7498618B1  call        printf (07FF749861249h)  
+00007FF7498618B6  nop  
+        }
+00007FF7498618B7  jmp         main+49h (07FF749861889h)  
+        printf("\n");
+00007FF7498618B9  lea         rcx,[string "\n" (07FF749869C4Ch)]  
+00007FF7498618C0  call        printf (07FF749861249h)  
+00007FF7498618C5  nop  
+    }
+00007FF7498618C6  jmp         main+32h (07FF749861872h)  
+
+    return 0;
+00007FF7498618C8  xor         eax,eax  
+}
+00007FF7498618CA  lea         rsp,[rbp+108h]  
+00007FF7498618D1  pop         rdi  
+00007FF7498618D2  pop         rbp  
+00007FF7498618D3  ret  
